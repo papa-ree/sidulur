@@ -73,7 +73,15 @@ it('memuat template WhatsApp dan menampilkan pratinjau awal', function () {
         ->assertSee('Notifikasi WhatsApp')
         ->assertSee('wa-template-ticket_created', false)
         ->assertSee('Nama Warga')
-        ->assertSee('SDLR-0001');
+        ->assertSee('SDLR-0001')
+        ->assertSee('x-text="preview"', false)
+        ->assertSee('x-on:input="template = $event.target.value"', false)
+        ->assertSee('wire:model="wa_templates.ticket_created"', false)
+        ->assertDontSee('wire:model.live.debounce.300ms="wa_templates.ticket_created"', false)
+        ->assertSee('max-h-60', false)
+        ->assertSee('scrollbar-thin', false)
+        ->assertSee('dark:bg-gray-900', false)
+        ->assertSee('Nomor tujuan tes');
 });
 
 it('memperbarui pratinjau saat template diketik', function () {

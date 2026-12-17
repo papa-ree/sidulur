@@ -48,6 +48,9 @@ class Index extends Component
     {
         abort_unless(auth()->user()->can(SidulurPermissions::SETTING_UPDATE), 403);
 
+        // Aksi Livewire berjalan di proses baru: mount() tidak dijalankan lagi.
+        TenantConnectionService::ensureActive();
+
         // x-mask hanya membatasi tampilan; server tetap menyimpan digit saja.
         $this->whatsapp_center = preg_replace('/\D+/', '', $this->whatsapp_center);
 
@@ -98,6 +101,9 @@ class Index extends Component
     public function sendTest(string $key): void
     {
         abort_unless(auth()->user()->can(SidulurPermissions::SETTING_UPDATE), 403);
+
+        // Aksi Livewire berjalan di proses baru: mount() tidak dijalankan lagi.
+        TenantConnectionService::ensureActive();
 
         $definition = WhatsappTemplate::definitions()[$key] ?? null;
 

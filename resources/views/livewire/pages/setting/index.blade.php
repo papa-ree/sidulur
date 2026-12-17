@@ -25,9 +25,9 @@
                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('Pesan otomatis yang dikirim ke warga lewat perangkat WhatsApp tenant. Placeholder diganti saat pesan dikirim.') }}</p>
 
                 <div class="mt-4">
-                    <x-core::label for="wa-test-phone" :value="__('Nomor tujuan tes')" />
                     <x-core::input
                         id="wa-test-phone"
+                        label="{{ __('Nomor tujuan tes') }}"
                         type="tel"
                         inputmode="numeric"
                         autocomplete="off"
@@ -43,18 +43,37 @@
                 </div>
 
                 @foreach ($templates as $key => $template)
-                    <div wire:key="wa-template-{{ $key }}" class="mt-5 border-t border-gray-200 pt-5 dark:border-gray-700">
+                    <div
+                        wire:key="wa-template-{{ $key }}"
+                        class="mt-5 border-t border-gray-200 pt-5 dark:border-gray-700"
+                        x-data="{
+                            template: @js($wa_templates[$key] ?? ''),
+                            sample: @js($template['sample']),
+                            get preview() {
+                                let text = this.template
+
+                                Object.entries(this.sample).forEach(([name, value]) => {
+                                    text = text.split('{' + name + '}').join(value)
+                                })
+
+                                return text
+                            },
+                        }">
                         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
                             <div>
-                                <x-core::label for="wa-template-{{ $key }}" :value="__($template['label'])" />
-                                <p class="-mt-1 mb-2 text-xs text-gray-500 dark:text-gray-400">{{ __($template['description']) }}</p>
                                 <x-core::textarea
                                     id="wa-template-{{ $key }}"
+                                    label="{{ __($template['label']) }}"
                                     rows="4"
                                     maxlength="1000"
-                                    wire:model.live.debounce.300ms="wa_templates.{{ $key }}"
-                                    aria-describedby="wa-template-{{ $key }}-help" />
-                                <p id="wa-template-{{ $key }}-help" class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                                    wire:model="wa_templates.{{ $key }}"
+                                    x-on:input="template = $event.target.value"
+                                    aria-describedby="wa-template-{{ $key }}-help"
+                                    class="scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-gray-200 dark:scrollbar-track-gray-800 scrollbar-thumb-rounded-full" />
+                                <p id="wa-template-{{ $key }}-help" class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                                    {{ __($template['description']) }}
+                                </p>
+                                <p class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
                                     <span>{{ __('Placeholder') }}:</span>
                                     @foreach ($template['placeholders'] as $placeholder)
                                         <code class="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[11px] text-gray-700 dark:bg-gray-700 dark:text-gray-200">{{ $placeholder }}</code>
@@ -68,8 +87,8 @@
                                 <div
                                     id="wa-preview-{{ $key }}"
                                     aria-labelledby="wa-preview-{{ $key }}-label"
-                                    aria-live="polite"
-                                    class="min-h-[7.5rem] whitespace-pre-line rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200">{{ $previews[$key] }}</div>
+                                    x-text="preview"
+                                    class="max-h-60 min-h-[7.5rem] overflow-y-auto whitespace-pre-line rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 scrollbar-track-gray-200 dark:scrollbar-track-gray-800 scrollbar-thumb-rounded-full dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200">{{ $previews[$key] }}</div>
                             </div>
                         </div>
 
