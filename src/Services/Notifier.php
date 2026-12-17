@@ -6,37 +6,50 @@ use Bale\Sidulur\Jobs\SendSidulurWhatsapp;
 use Bale\Sidulur\Models\Citizen;
 use Bale\Sidulur\Models\PelayananBidang;
 use Bale\Sidulur\Models\Pendaftaran;
+use Bale\Sidulur\Support\WhatsappTemplate;
 use Bale\Vada\Models\VadaChannel;
+use Bale\Wara\Data\SendResult;
+use Bale\Wara\Facades\Wara;
 
 class Notifier
 {
     public function ticketCreated(Citizen $citizen, Pendaftaran $pendaftaran): void
     {
-        $this->send($citizen, sprintf(
-            'Sidulur: tiket %s untuk %s (layanan %s) telah dibuat. Simpan nomor tiket untuk pengecekan status.',
-            $pendaftaran->ticket_number,
-            $citizen->nama,
-            $pendaftaran->service?->nama ?? 'layanan'
-        ));
+        $this->send($citizen, WhatsappTemplate::message(WhatsappTemplate::TICKET_CREATED, [
+            'tiket' => $pendaftaran->ticket_number,
+            'nama' => $citizen->nama,
+            'layanan' => $pendaftaran->service?->nama ?? 'layanan',
+        ]));
     }
 
     public function verlapScheduled(Citizen $citizen, PelayananBidang $pelayanan): void
     {
-        $this->send($citizen, sprintf(
-            'Sidulur: verifikasi lapangan tiket %s (%s) dijadwalkan pada %s.',
-            $pelayanan->pendaftaran?->ticket_number,
-            $citizen->nama,
-            $pelayanan->scheduled_at?->translatedFormat('d F Y') ?? '-'
-        ));
+        $this->send($citizen, WhatsappTemplate::message(WhatsappTemplate::VERLAP_SCHEDULED, [
+            'tiket' => $pelayanan->pendaftaran?->ticket_number,
+            'nama' => $citizen->nama,
+            'tanggal' => $pelayanan->scheduled_at?->translatedFormat('d F Y') ?? '-',
+        ]));
     }
 
     public function completed(Citizen $citizen, Pendaftaran $pendaftaran): void
     {
-        $this->send($citizen, sprintf(
-            'Sidulur: pengajuan tiket %s (%s) telah selesai. Terima kasih.',
-            $pendaftaran->ticket_number,
-            $citizen->nama
-        ));
+        $this->send($citizen, WhatsappTemplate::message(WhatsappTemplate::COMPLETED, [
+            'tiket' => $pendaftaran->ticket_number,
+            'nama' => $citizen->nama,
+        ]));
+    }
+
+    /**
+     * Kirim langsung tanpa antrean untuk tombol tes di halaman Pengaturan.
+     */
+    public function sendNow(string $phone, string $message): SendResult
+    {
+        return Wara::sendMessage(
+            $phone,
+            $message,
+            config('sidulur.whatsapp.purpose', 'sidulur'),
+            deviceId: $this->deviceId(),
+        );
     }
 
     protected function send(Citizen $citizen, string $message): void
@@ -47,12 +60,15 @@ class Notifier
             return;
         }
 
+        SendSidulurWhatsapp::dispatch($phone, $message, $this->deviceId());
+    }
+
+    protected function deviceId(): ?string
+    {
         // Job berjalan tanpa konteks tenant, jadi device kanal di-resolve di sini.
-        $deviceId = VadaChannel::query()
+        return VadaChannel::query()
             ->where('bale_id', session('bale_active_uuid'))
             ->where('is_active', true)
             ->value('device_id');
-
-        SendSidulurWhatsapp::dispatch($phone, $message, $deviceId);
     }
 }

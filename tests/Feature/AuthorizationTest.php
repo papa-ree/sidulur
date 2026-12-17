@@ -127,10 +127,11 @@ it('menolak perubahan schema formulir tanpa izin', function () {
     }
 });
 
-it('menolak simpan pengaturan tanpa izin', function () {
+it('menolak simpan pengaturan dan kirim tes tanpa izin', function () {
     sidulurUserDenied();
 
-    expect(sidulurStatus(fn () => (new SettingIndex)->save()))->toBe(403);
+    expect(sidulurStatus(fn () => (new SettingIndex)->save()))->toBe(403)
+        ->and(sidulurStatus(fn () => (new SettingIndex)->sendTest('ticket_created')))->toBe(403);
 });
 
 it('menolak simpan hasil verifikasi lapangan tanpa izin', function () {
