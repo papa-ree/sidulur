@@ -81,6 +81,9 @@ it('memuat template WhatsApp dan menampilkan pratinjau awal', function () {
         ->assertSee('max-h-60', false)
         ->assertSee('scrollbar-thin', false)
         ->assertSee('dark:bg-gray-900', false)
+        ->assertSee('autocomplete="new-password"', false)
+        ->assertSee('id="dashboard-password"', false)
+        ->assertSee('name="dashboard_password_new"', false)
         ->assertSee('Nomor tujuan tes');
 });
 

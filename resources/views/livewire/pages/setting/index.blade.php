@@ -1,7 +1,7 @@
 <div class="space-y-4">
     <x-core::page-header :title="__('Pengaturan Sidulur')" :subtitle="__('Masa berlaku tiket, tautan dokumen, kontak, dan pesan notifikasi WhatsApp.')" />
 
-    <form wire:submit="save" class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <form wire:submit="save" autocomplete="off" class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div class="space-y-4 lg:col-span-2">
             <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
                 <h2 class="text-sm font-semibold text-gray-900 dark:text-white">{{ __('Masa Berlaku') }}</h2>
@@ -112,8 +112,22 @@
                 <h2 class="text-sm font-semibold text-gray-900 dark:text-white">{{ __('Password Dashboard Eksekutif') }}</h2>
                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('Password diminta setiap kunjungan dan tidak disimpan dalam sesi.') }}</p>
                 <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <x-core::input type="password" label="{{ __('Password baru') }}" wire:model="password" usePasswordField />
-                    <x-core::input type="password" label="{{ __('Ulangi password') }}" wire:model="password_confirmation" usePasswordField />
+                    <x-core::input
+                        type="password"
+                        id="dashboard-password"
+                        name="dashboard_password_new"
+                        label="{{ __('Password baru') }}"
+                        wire:model="password"
+                        autocomplete="new-password"
+                        usePasswordField />
+                    <x-core::input
+                        type="password"
+                        id="dashboard-password-confirmation"
+                        name="dashboard_password_confirmation"
+                        label="{{ __('Ulangi password') }}"
+                        wire:model="password_confirmation"
+                        autocomplete="new-password"
+                        usePasswordField />
                 </div>
                 @error('password') <p class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ $message }}</p> @enderror
             </div>
